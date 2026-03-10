@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="UTF-8">
+<title>SitedeptFXPro - چووناژوور</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  background: #f6f4ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.login-container {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+  width: 350px;
+  text-align: center;
+}
+.login-container h1 {
+  font-size: 32px;
+  color: #8A2BE2;
+  margin-bottom: 30px;
+}
+.input-field {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background: #C8A2FF;
+  border: none;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.login-btn:hover {
+  background: #a066ff;
+}
+.forgot {
+  margin-top: 15px;
+  font-size: 14px;
+  color: #8A2BE2;
+  text-decoration: none;
+}
+.forgot:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <h1>SitedeptFXPro</h1>
+  <form id="loginForm">
+    <input type="text" id="username" class="input-field" placeholder="Gmail" required>
+    <input type="password" id="password" class="input-field" placeholder="Password" required>
+    <button type="submit" class="login-btn">چووناژوور</button>
+  </form>
+</div>
+
+<script>
+// Simple login simulation (for demo)
+const loginForm = document.getElementById("loginForm");
+loginForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  // Example: Replace with real authentication
+  if(username === "admin" && password === "1234"){
+    alert("ب سەرکەفتیانە چوویەژوور");
+    // Redirect to dashboard page
+    window.location.href = "index.html";
+  } else {
+    alert("ئیمیل یان پاسوورد د خەلەتن !");
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="UTF-8">
+<title>SitedeptFXPro</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:'IBM Plex Sans Arabic',sans-serif;margin:0;background:#f6f4ff;}
+/* NAVBAR */
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:15px 40px;background:white;box-shadow:0 5px 20px rgba(0,0,0,0.08);}
+.logo{font-size:32px;font-weight:bold;color:#8A2BE2;}
+.menu{display:flex;gap:25px;}
+.menu a{text-decoration:none;font-weight:600;color:#444;font-size:18px;}
+.menu a:hover{color:#8A2BE2;}
+/* CONTAINER */
+.container{max-width:1200px;margin:auto;padding:30px;}
+/* MONTH NAV */
+.month-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.month-nav button{background:#C8A2FF;border:none;padding:10px 18px;border-radius:10px;color:white;font-weight:bold;cursor:pointer;}
+.month-nav h2{font-size:32px;font-weight:bold;color:#8A2BE2;}
+/* CHART */
+.chart-box{background:white;padding:25px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,0.08);margin-bottom:30px;}
+/* AI REVIEW */
+.ai-section{background:white;padding:25px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,0.08);margin-bottom:30px;}
+.ai-section h2{font-size:28px;font-weight:bold;color:#8A2BE2;}
+.ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.ai-card{background:#f4f0ff;padding:20px;border-radius:15px;text-align:center;}
+.ai-card h4{font-size:20px;font-weight:bold;}
+.ai-card p{font-size:18px;font-weight:bold;}
+.win{border:2px solid #4CAF50;}
+.loss{border:2px solid #E53935;}
+.ai-insight{margin-top:20px;background:#C8A2FF;color:white;padding:15px;border-radius:12px;font-weight:600;font-size:18px;}
+/* CALENDAR */
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:15px;}
+.day{background:white;border-radius:15px;padding:15px;min-height:110px;position:relative;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.08);}
+.day.win{border:2px solid #4CAF50;}
+.day.loss{border:2px solid #E53935;}
+.day.pending{border:2px solid #8A2BE2;}
+.note{font-weight:bold;margin-top:6px;font-size:16px;}
+.day.win .note{color:#4CAF50;}
+.day.loss .note{color:#E53935;}
+.status{position:absolute;bottom:8px;right:8px;padding:4px 10px;border-radius:10px;font-size:14px;color:white;}
+.status-win{background:#4CAF50;}
+.status-loss{background:#E53935;}
+.status-pending{background:#8A2BE2;}
+/* MODAL */
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);justify-content:center;align-items:center;}
+.modal-box{background:white;padding:20px;border-radius:15px;width:300px;}
+.modal-box textarea,.modal-box select,.btn{width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #ccc;font-size:16px;}
+.btn{background:#C8A2FF;border:none;color:white;font-weight:bold;border-radius:8px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo">SitedeptFXPro</div>
+  <div class="menu">
+    <a href="#">داشبۆرد</a>
+    <a href="login.html">چوونادەرڤە</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="month-nav">
+    <button id="prev">پێشوو</button>
+    <h2 id="monthYear">ڕۆژژمێر</h2>
+    <button id="next">دیفدا</button>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="profitChart"></canvas>
+  </div>
+
+  <div class="ai-section">
+    <h2>🤖 AI پێداچوونا بازرگانیا ب شێوازێ  </h2>
+    <div class="ai-grid">
+      <div class="ai-card"><h4>بازرگانیێن گشتی</h4><p id="totalTrades">0</p></div>
+      <div class="ai-card win"><h4>سەرکەفتن / win</h4><p id="winTrades">0</p></div>
+      <div class="ai-card loss"><h4>زەرەر / Losse</h4><p id="lossTrades">0</p></div>
+      <div class="ai-card"><h4>رێژا سەرکەفتنێ / Win Rate</h4><p id="winRate">0%</p></div>
+    </div>
+    <div class="ai-insight" id="aiInsight">AI رێژا سەرکەتن و زەرەرێ</div>
+  </div>
+
+  <div id="calendar" class="calendar"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3>زیادکردنی بازرگانی</h3>
+    <textarea id="note" placeholder="Trade Chart"></textarea>
+    <select id="status">
+      <option value="pending">چاڤەرێ</option>
+      <option value="win">سەرکەفتن</option>
+      <option value="loss">زەرەر</option>
+    </select>
+    <button class="btn" id="save">پاشکەوت</button>
+  </div>
+</div>
+
+<script>
+const calendar=document.getElementById("calendar")
+const modal=document.getElementById("modal")
+const note=document.getElementById("note")
+const status=document.getElementById("status")
+let current=new Date()
+let selected=null
+let trades=JSON.parse(localStorage.getItem("trades")||"{}")
+function saveData(){localStorage.setItem("trades",JSON.stringify(trades))}
+const months=["کانوونی یەکەم","شوبات","ئازار","نیسان","ئایار","حوزەیران","تەمموز","ئاب","ئەیلوول","تشرینی یەكەم","تشرینی دووەم","كانوونی دووەم"]
+function formatValue(v,s){if(!v) return ""; if(s==="win") return "+"+v; if(s==="loss") return "-"+v; return v}
+function calendarGen(){
+  calendar.innerHTML=""
+  let y=current.getFullYear()
+  let m=current.getMonth()
+  document.getElementById("monthYear").textContent=months[m]+" "+y
+  let days=new Date(y,m+1,0).getDate()
+  for(let i=1;i<=days;i++){
+    let key=y+"-"+m+"-"+i
+    let data=trades[key]||{}
+    let s=data.status||"pending"
+    let v=data.note||""
+    let d=document.createElement("div")
+    d.className="day "+s
+    d.innerHTML=`
+      <h4>${i}</h4>
+      <div class="note">${formatValue(v,s)}</div>
+      <div class="status status-${s}">${s==="win"?"سەرکەفتن":s==="loss"?"زەرەر":"چاڤەرێ"}</div>
+    `
+    d.onclick=()=>{
+      selected=key
+      note.value=v
+      status.value=s
+      modal.style.display="flex"
+    }
+    calendar.appendChild(d)
+  }
+  updateChart()
+  updateAI()
+}
+document.getElementById("save").onclick=()=>{
+  trades[selected]={note:note.value,status:status.value}
+  saveData()
+  modal.style.display="none"
+  calendarGen()
+}
+window.onclick=e=>{if(e.target==modal) modal.style.display="none"}
+document.getElementById("prev").onclick=()=>{current.setMonth(current.getMonth()-1);calendarGen()}
+document.getElementById("next").onclick=()=>{current.setMonth(current.getMonth()+1);calendarGen()}
+
+/* CHART */
+let ctx=document.getElementById("profitChart").getContext("2d")
+let chart=new Chart(ctx,{
+  type:"line",
+  data:{labels:[],datasets:[{
+    label:"Trade Chart",
+    data:[],
+    borderColor:"#8A2BE2",
+    backgroundColor:"rgba(200,162,255,0.25)",
+    fill:true,
+    tension:0.4,
+    pointRadius:6,
+    pointBackgroundColor:"#8A2BE2"
+  }]},
+  options:{
+    responsive:true,
+    plugins:{legend:{labels:{font:{size:16}}}},
+    scales:{y:{grid:{color:"#eee"}},x:{grid:{display:false}}}
+  }
+})
+function updateChart(){
+  let y=current.getFullYear()
+  let m=current.getMonth()
+  let days=new Date(y,m+1,0).getDate()
+  let labels=[],data=[]
+  for(let i=1;i<=days;i++){
+    let key=y+"-"+m+"-"+i
+    let trade=trades[key]
+    let value=0
+    if(trade){
+      value=parseFloat(trade.note)||0
+      if(trade.status==="loss") value=-value
+    }
+    labels.push("ڕۆژ "+i)
+    data.push(value)
+  }
+  chart.data.labels=labels
+  chart.data.datasets[0].data=data
+  chart.update()
+}
+/* AI REVIEW */
+function updateAI(){
+  let total=0,wins=0,losses=0
+  for(let k in trades){
+    total++
+    if(trades[k].status=="win") wins++
+    if(trades[k].status=="loss") losses++
+  }
+  let rate=total?Math.round((wins/total)*100):0
+  document.getElementById("totalTrades").textContent=total
+  document.getElementById("winTrades").textContent=wins
+  document.getElementById("lossTrades").textContent=losses
+  document.getElementById("winRate").textContent=rate+"%"
+  let insight=""
+  if(rate>60) insight="🔥 رێژا سەرکەفتنێ گەلەک یا باشە"
+  else if(rate>40) insight="⚠️ رێژا سەرکەفتنێ یا باشە"
+  else insight="❗ رێژا سەرکەفتنێ یا کێمە ، باشتر کاربکە"
+  document.getElementById("aiInsight").textContent=insight
+}
+calendarGen()
+</script>
+
+</body>
+</html>
