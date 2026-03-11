@@ -23,7 +23,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;margin:0;background:#f6f4ff;}
 .chart-box{background:white;padding:25px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,0.08);margin-bottom:30px;}
 /* AI REVIEW */
 .ai-section{background:white;padding:25px;border-radius:18px;box-shadow:0 8px 20px rgba(0,0,0,0.08);margin-bottom:30px;}
-.ai-section h2{font-size:28px;font-weight:bold;color:#8A2BE2;}
+.ai-section h2{font-size:28px;font-weight:bold;color:#8A2BE2;margin-bottom:20px;}
 .ai-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
 .ai-card{background:#f4f0ff;padding:20px;border-radius:15px;text-align:center;}
 .ai-card h4{font-size:20px;font-weight:bold;}
@@ -45,10 +45,36 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;margin:0;background:#f6f4ff;}
 .status-loss{background:#E53935;}
 .status-pending{background:#8A2BE2;}
 /* MODAL */
-.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);justify-content:center;align-items:center;}
-.modal-box{background:white;padding:20px;border-radius:15px;width:300px;}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);justify-content:center;align-items:center;z-index:1000;}
+.modal-box{background:white;padding:20px;border-radius:15px;width:350px;max-width:90%;}
 .modal-box textarea,.modal-box select,.btn{width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #ccc;font-size:16px;}
-.btn{background:#C8A2FF;border:none;color:white;font-weight:bold;border-radius:8px;cursor:pointer;}
+.btn{background:#C8A2FF;border:none;color:white;font-weight:bold;border-radius:8px;cursor:pointer;transition:0.3s;}
+.btn:hover{background:#8A2BE2;}
+
+/* MOBILE & iPhone XR */
+@media (max-width:768px){
+  .ai-grid{grid-template-columns:repeat(2,1fr);}
+  .calendar{grid-template-columns:repeat(3,1fr);}
+}
+@media (max-width:480px){
+  .navbar{flex-direction:column;align-items:flex-start;padding:15px 20px;}
+  .menu{gap:15px;flex-wrap:wrap;margin-top:10px;}
+  .menu a{font-size:16px;}
+  .month-nav{flex-direction:column;align-items:center;gap:10px;}
+  .month-nav button{padding:8px 15px;font-size:16px;}
+  .month-nav h2{font-size:24px;}
+  .ai-grid{grid-template-columns:1fr 1fr;gap:12px;}
+  .ai-card h4{font-size:18px;}
+  .ai-card p{font-size:16px;}
+  .ai-insight{font-size:16px;padding:10px;}
+  .calendar{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .day{min-height:100px;padding:12px;}
+  .day h4{font-size:18px;}
+  .note{font-size:14px;}
+  .status{font-size:12px;padding:3px 6px;}
+  .modal-box{width:90%;padding:15px;}
+  .modal-box textarea,.modal-box select,.btn{font-size:14px;padding:8px;}
+}
 </style>
 </head>
 <body>
@@ -73,12 +99,12 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;margin:0;background:#f6f4ff;}
   </div>
 
   <div class="ai-section">
-    <h2>🤖 AI پێداچوونا بازرگانیا ب شێوازێ  </h2>
+    <h2>🤖 AI پێداچوونا بازرگانیا ب شێوازێ</h2>
     <div class="ai-grid">
       <div class="ai-card"><h4>بازرگانیێن گشتی</h4><p id="totalTrades">0</p></div>
-      <div class="ai-card win"><h4>سەرکەفتن / win</h4><p id="winTrades">0</p></div>
-      <div class="ai-card loss"><h4>زەرەر / Losse</h4><p id="lossTrades">0</p></div>
-      <div class="ai-card"><h4>رێژا سەرکەفتنێ / Win Rate</h4><p id="winRate">0%</p></div>
+      <div class="ai-card win"><h4>سەرکەفتن / Win</h4><p id="winTrades">0</p></div>
+      <div class="ai-card loss"><h4>زەرەر / Loss</h4><p id="lossTrades">0</p></div>
+      <div class="ai-card"><h4>رێژا سەرکەفتن / Win Rate</h4><p id="winRate">0%</p></div>
     </div>
     <div class="ai-insight" id="aiInsight">AI رێژا سەرکەتن و زەرەرێ</div>
   </div>
@@ -89,7 +115,7 @@ body{font-family:'IBM Plex Sans Arabic',sans-serif;margin:0;background:#f6f4ff;}
 <div class="modal" id="modal">
   <div class="modal-box">
     <h3>زیادکردنی بازرگانی</h3>
-    <textarea id="note" placeholder="Trade Chart"></textarea>
+    <textarea id="note" placeholder="Trade Amount"></textarea>
     <select id="status">
       <option value="pending">چاڤەرێ</option>
       <option value="win">سەرکەفتن</option>
@@ -110,6 +136,7 @@ let trades=JSON.parse(localStorage.getItem("trades")||"{}")
 function saveData(){localStorage.setItem("trades",JSON.stringify(trades))}
 const months=["کانوونی یەکەم","شوبات","ئازار","نیسان","ئایار","حوزەیران","تەمموز","ئاب","ئەیلوول","تشرینی یەكەم","تشرینی دووەم","كانوونی دووەم"]
 function formatValue(v,s){if(!v) return ""; if(s==="win") return "+"+v; if(s==="loss") return "-"+v; return v}
+
 function calendarGen(){
   calendar.innerHTML=""
   let y=current.getFullYear()
@@ -139,6 +166,7 @@ function calendarGen(){
   updateChart()
   updateAI()
 }
+
 document.getElementById("save").onclick=()=>{
   trades[selected]={note:note.value,status:status.value}
   saveData()
@@ -187,8 +215,11 @@ function updateChart(){
   }
   chart.data.labels=labels
   chart.data.datasets[0].data=data
+  chart.data.datasets[0].pointRadius = window.innerWidth < 500 ? 4 : 6
+  chart.data.datasets[0].pointBackgroundColor = data.map(v=>v>=0?"#4CAF50":"#E53935")
   chart.update()
 }
+
 /* AI REVIEW */
 function updateAI(){
   let total=0,wins=0,losses=0
@@ -208,6 +239,7 @@ function updateAI(){
   else insight="❗ رێژا سەرکەفتنێ یا کێمە ، باشتر کاربکە"
   document.getElementById("aiInsight").textContent=insight
 }
+
 calendarGen()
 </script>
 
