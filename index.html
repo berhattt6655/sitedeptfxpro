@@ -153,7 +153,7 @@ function calendarGen(){
     d.innerHTML=`
       <h4>${i}</h4>
       <div class="note">${formatValue(v,s)}</div>
-      <div class="status status-${s}">${s==="win"?"سەرکەفتن":s==="loss"?"زەرەر":"چاڤەرێ"}</div>
+      <div class="status status-${s}">${s==="win"?"سەرکەفتن":s==="loss"?"زەرەر":"ترەید نەکریە"}</div>
     `
     d.onclick=()=>{
       selected=key
@@ -245,3 +245,5 @@ calendarGen()
 
 </body>
 </html>
+
+
